@@ -1,3 +1,5 @@
+use std::fs;
+
 use html::inline_text::{Anchor, Span};
 use html::inline_text::builders::AnchorBuilder;
 use html::metadata::builders::HeadBuilder;
@@ -5,6 +7,9 @@ use html::root::Html;
 use html::root::builders::BodyBuilder;
 use html::text_content::Division;
 use html::text_content::builders::DivisionBuilder;
+use serde_cbor::from_slice;
+
+use crate::guest_book::{self, GUEST_BOOK_FILENAME, GuestBook};
 
 pub fn compile_facade() -> String {
     let mut html_builder = Html::builder();
@@ -52,7 +57,7 @@ fn body_builder(body: &mut BodyBuilder, body_type: BodyType) -> &mut BodyBuilder
         .division(|div| 
             div
                 .class(format!("bg {}", body_type.value()))
-                .id(format!("{}", body_type.value()))
+                .id(body_type.value())
 
                 /*== MAIN CONTENT BOX  ==*/
                 .division(|div| {
@@ -149,6 +154,35 @@ fn body_builder(body: &mut BodyBuilder, body_type: BodyType) -> &mut BodyBuilder
                         div.push(my_box.build());
                         
                         div.paragraph(|p|p).paragraph(|p|p);
+
+                        /*== GUEST BOOK ==*/
+                        if body_type == BodyType::RealSite {  
+                            let mut guest_book_box = content_box(body_type);
+
+                            guest_book_box.line_break(|br| br).line_break(|br| br).heading_1(|h1| h1.class("header").text("GUEST BOOK"));
+
+                            let guest_book: GuestBook = fs::read(GUEST_BOOK_FILENAME).ok().and_then(|guest_book_bytes| {
+                                    from_slice(&guest_book_bytes).ok()
+                            }).unwrap_or_default();
+                            
+                            let mut left = true;
+                            
+                            for guest in guest_book.0 {
+                                let mut guest_message = if left {left_box(body_type)} else {right_box(body_type)};
+                                left = !left;
+                                
+                                guest_message
+                                    .heading_2(|h2| h2.text(guest.author))
+                                    .paragraph(|p| p.text(guest.message));
+
+                                guest_book_box.push(guest_message.build());
+
+                            }
+
+                                guest_book_box.paragraph(|p| p.style("font-size: 9px").class("header").text("Psst! If you want to add a message, send a POST request to the /guest_book endpoint!!"));
+                            div.push(guest_book_box.build());
+                        }
+                            div.paragraph(|p| p).paragraph(|p| p);
 
                         /*== PAWSWAP WEBRING ==*/
                         div.division(|div| {
