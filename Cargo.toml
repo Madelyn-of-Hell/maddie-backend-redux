@@ -6,3 +6,5 @@ edition = "2024"
 [dependencies]
 html = "0.6.3"
 rocket = { version = "0.5.4", features = ["tls"] }
+serde = "1.0.229"
+serde_cbor = "0.11.2"

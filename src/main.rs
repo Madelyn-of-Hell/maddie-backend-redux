@@ -1,21 +1,33 @@
 mod generator;
+mod guest_book;
 
 use generator::{compile_facade, compile_real_site};
 use rocket::{
-    Request, get,
+    Request,
+    form::Form,
+    get,
     http::{ContentType, Status},
+    post,
     request::{FromRequest, Outcome},
     response::content::RawHtml,
     routes,
-    time::Error,
 };
+use serde_cbor::{from_slice, to_vec};
 use std::{fs, path::PathBuf};
+
+use crate::guest_book::{
+    GUEST_BOOK_FILENAME, GuestBook, GuestSignature, create_guest_book_if_not_exists,
+};
 
 #[rocket::launch]
 fn launch() -> _ {
     fs::write("facade.html", compile_facade()).unwrap();
     fs::write("real.html", compile_real_site()).unwrap();
-    rocket::build().mount("/", routes![real_site, facade, serve_content])
+    create_guest_book_if_not_exists();
+    rocket::build().mount(
+        "/",
+        routes![real_site, facade, serve_content, add_guest_message],
+    )
 }
 
 #[get("/")]
@@ -37,6 +49,35 @@ fn facade() -> Result<RawHtml<String>, Status> {
         Ok(RawHtml(facade))
     } else {
         Err(Status::InternalServerError)
+    }
+}
+
+#[post("/guest_book", data = "<guest_signature>")]
+fn add_guest_message(guest_signature: Form<GuestSignature>) -> Status {
+    let Ok(guest_book_bytes) = fs::read(GUEST_BOOK_FILENAME) else {
+        return Status::InternalServerError;
+    };
+    let Ok(mut guest_book) = from_slice::<GuestBook>(&guest_book_bytes) else {
+        return Status::InternalServerError;
+    };
+
+    guest_book.add_message(guest_signature.into_inner());
+
+    if !to_vec(&guest_book)
+        .ok()
+        .and_then(|guest_book_bytes| fs::write(GUEST_BOOK_FILENAME, guest_book_bytes).ok())
+        .is_some()
+    {
+        return Status::InternalServerError;
+    }
+
+    if fs::write("facade.html", compile_facade())
+        .and(fs::write("real.html", compile_real_site()))
+        .is_ok()
+    {
+        Status::Ok
+    } else {
+        Status::InternalServerError
     }
 }
 
