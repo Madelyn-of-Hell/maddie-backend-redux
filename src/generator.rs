@@ -7,7 +7,7 @@ use html::root::Html;
 use html::root::builders::BodyBuilder;
 use html::text_content::Division;
 use html::text_content::builders::DivisionBuilder;
-use serde_cbor::from_slice;
+use serde_json::from_slice;
 
 use crate::guest_book::{self, GUEST_BOOK_FILENAME, GuestBook};
 

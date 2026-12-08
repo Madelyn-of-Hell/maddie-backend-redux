@@ -2,7 +2,7 @@ use std::fs;
 
 use rocket::FromForm;
 use serde::{Deserialize, Serialize};
-use serde_cbor::to_vec;
+use serde_json::to_vec;
 
 #[derive(Serialize, Deserialize, Default)]
 pub struct GuestBook(pub Vec<GuestSignature>);

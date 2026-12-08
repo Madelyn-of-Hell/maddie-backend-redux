@@ -12,7 +12,7 @@ use rocket::{
     response::content::RawHtml,
     routes,
 };
-use serde_cbor::{from_slice, to_vec};
+use serde_json::{from_slice, to_vec};
 use std::{fs, path::PathBuf};
 
 use crate::guest_book::{

@@ -22,7 +22,7 @@ body {
             rgb(100,50,50) 50%,
             rgb(100, 0, 0) 200%
     );
-    height:150em;
+    height: max-content;
     clip-path: url("#circle-mask");
     position: absolute;
     top:0;
@@ -44,7 +44,7 @@ body {
             rgb(40,40,40) 100%,
             rgb(100, 0, 0) 200%
     );
-    height:150em;
+    height:max-content;
     position: absolute;
     top:0;
     right:0;
