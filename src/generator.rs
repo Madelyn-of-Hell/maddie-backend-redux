@@ -179,7 +179,7 @@ fn body_builder(body: &mut BodyBuilder, body_type: BodyType) -> &mut BodyBuilder
 
                             }
 
-                                guest_book_box.paragraph(|p| p.style("font-size: 9px").class("header").text("Psst! If you want to add a message, send a POST request to the /guest_book endpoint!!"));
+                                guest_book_box.paragraph(|p| p.style("font-size: 9px").class("header").text("Psst! If you want to add a message, send a POST request to the /guest_book endpoint!! your form will need an author and a message c:"));
                             div.push(guest_book_box.build());
                         }
                             div.paragraph(|p| p).paragraph(|p| p);
