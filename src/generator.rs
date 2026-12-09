@@ -139,7 +139,7 @@ fn body_builder(body: &mut BodyBuilder, body_type: BodyType) -> &mut BodyBuilder
                             .push(friend_button("https://necoarc.dev/assets/necoarc-88x31.png", "https://necoarc.dev", "Neco Arc").build())
                             .push(friend_button("https://carminecassie.com/88x31.png", "https://carminecassie.com", "Carmine Cassie").build())
                             .push(friend_button("https://circulars.dev/circular-88x31.gif", "https://circulars.dev", "Circular").build())
-                            .push(friend_button("https://planetpercy.neocities.org/images/button.gif", "https://planetpercy.neocities.org", "Percy").build()
+                            .push(friend_button("/files/percy_button.gif", "https://planetpercy.neocities.org", "Percy").build()
                                 );
 
                         div.push(friend_box.build());

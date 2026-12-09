@@ -83,10 +83,11 @@ fn add_guest_message(guest_signature: Form<GuestSignature>) -> Status {
 
 #[get("/<file..>", rank = 3)]
 fn serve_content(file: PathBuf) -> Result<(ContentType, Vec<u8>), Status> {
-    const SERVABLE_FILES: [&str; 7] = [
+    const SERVABLE_FILES: [&str; 8] = [
         "main.css",
         "main.js",
         "files/88x31.gif",
+        "files/percy_button.gif",
         "files/Faceplate Round.png",
         "files/Normal Round.png",
         "files/Jetbrains Mono.woff2",
@@ -98,6 +99,9 @@ fn serve_content(file: PathBuf) -> Result<(ContentType, Vec<u8>), Status> {
             "main.css" => fs::read("main.css").map(|data| (ContentType::CSS, data)),
             "main.js" => fs::read("main.js").map(|data| (ContentType::JavaScript, data)),
             "files/88x31.gif" => fs::read("files/88x31.gif").map(|data| (ContentType::GIF, data)),
+            "files/percy_button.gif" => {
+                fs::read("files/percy_button.gif").map(|data| (ContentType::GIF, data))
+            }
             "files/Faceplate Round.png" => {
                 fs::read("files/Faceplate Round.png").map(|data| (ContentType::PNG, data))
             }
